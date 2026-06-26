@@ -29,28 +29,28 @@ const socialLinks = [
   {
     id: "social-x",
     name: "X",
-    url: "https://x.com/",
+    url: "https://x.com/berusukobo",
     icon: <XIcon />,
     hoverColor: "#ffffff",
   },
   {
     id: "social-github",
     name: "GitHub",
-    url: "https://github.com/",
+    url: "https://github.com/berusukobo7",
     icon: <GitHubIcon />,
     hoverColor: "#f0f0f5",
   },
   {
     id: "social-zenn",
     name: "Zenn",
-    url: "https://zenn.dev/",
+    url: "https://zenn.dev/berusudgst683",
     icon: <ZennIcon />,
     hoverColor: "#3ea8ff",
   },
   {
     id: "social-youtube",
     name: "YouTube",
-    url: "https://youtube.com/",
+    url: "https://www.youtube.com/channel/UCo2udwvYuScLGZpQbPyJpPw",
     icon: <YouTubeIcon />,
     hoverColor: "#ff0000",
   },
@@ -73,45 +73,22 @@ function HeroSection() {
       <div className="hero__profile">
         <div className="hero__avatar-wrapper">
           <div className="hero__avatar">
-            <svg
-              viewBox="0 0 120 120"
-              width="120"
-              height="120"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle cx="60" cy="60" r="60" fill="url(#avatar-gradient)" />
-              <circle cx="60" cy="45" r="20" fill="rgba(255,255,255,0.9)" />
-              <ellipse
-                cx="60"
-                cy="90"
-                rx="30"
-                ry="20"
-                fill="rgba(255,255,255,0.9)"
-              />
-              <defs>
-                <linearGradient
-                  id="avatar-gradient"
-                  x1="0"
-                  y1="0"
-                  x2="120"
-                  y2="120"
-                >
-                  <stop stopColor="#8b5cf6" />
-                  <stop offset="1" stopColor="#06b6d4" />
-                </linearGradient>
-              </defs>
-            </svg>
+            <img
+              src="/assets/images/BerusuIcon.jpg"
+              alt="べるす・らま"
+              className="hero__avatar-img"
+            />
           </div>
         </div>
 
         <div className="hero__info">
-          <h1 className="hero__name">Your Name</h1>
+          <h1 className="hero__name">べるす・らま</h1>
+          <h3 className="hero__name">Berusu Lama</h3>
           <p className="hero__bio">
-            電気電子工学 / アプリケーション開発
+            ゲーム / ハードウェア / アプリケーション開発
             <br />
             <span className="hero__bio-sub">
-              Haptics・XR・Game Dev・Hardware Prototyping
+              Game Dev・Hardware Prototyping・Application Dev
             </span>
           </p>
         </div>
