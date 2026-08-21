@@ -205,6 +205,20 @@
   flex: 1;
 }
 
+.tag-filter__divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-border) 15%,
+    var(--color-border) 85%,
+    transparent 100%
+  );
+  margin: var(--space-xs) 0;
+  opacity: 0.8;
+}
+
 .tag-filter__btn {
   padding: 5px 14px;
   border-radius: var(--radius-full);
@@ -1016,5 +1030,95 @@
 
 .modal__markdown-body th {
   background: var(--color-bg-card);
+}
+
+/* ============================================
+   Responsive Design
+   ============================================ */
+
+/* Tablet: 2 columns */
+@media (max-width: 1024px) {
+  .gallery__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hero__cover {
+    aspect-ratio: 21 / 9;
+  }
+}
+
+/* Mobile: 1 column & Enhanced Tag Filter Separation */
+@media (max-width: 640px) {
+  .app__main {
+    padding: 0 var(--space-md);
+  }
+
+  .gallery__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__cover {
+    aspect-ratio: 16 / 9;
+  }
+
+  .hero__profile {
+    margin-top: -40px;
+    padding: 0 var(--space-md);
+  }
+
+  .hero__name {
+    font-size: var(--text-2xl);
+  }
+
+  .hero__socials {
+    gap: var(--space-sm);
+  }
+
+  .hero__social-label {
+    display: none;
+  }
+
+  /* Tag Filter Mobile Separation */
+  .tag-filter {
+    padding: var(--space-md);
+    gap: var(--space-sm);
+  }
+
+  .tag-filter__group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tag-filter__label {
+    font-size: 11px;
+    min-width: unset;
+  }
+
+  .tag-filter__tags {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .tag-filter__divider {
+    height: 1px;
+    margin: var(--space-xs) 0;
+    background: var(--color-border);
+    opacity: 1;
+  }
+
+  .modal {
+    margin: var(--space-md);
+    max-height: 85vh;
+  }
+
+  .modal__content {
+    padding: var(--space-lg);
+  }
+
+  .modal__title {
+    font-size: var(--text-xl);
+  }
 }
 

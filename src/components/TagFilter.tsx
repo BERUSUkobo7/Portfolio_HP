@@ -1,4 +1,4 @@
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, Fragment } from "react";
 import { TagCategories } from "../types";
 import { TAG_COLOR_MAP } from "./ProjectCard";
 
@@ -25,34 +25,37 @@ const TagFilter: React.FC<TagFilterProps> = ({
 
   return (
     <div className="tag-filter" id="tag-filter">
-      {categoryEntries.map(([category, tags]) => (
-        <div key={category} className="tag-filter__group">
-          <span className="tag-filter__label">{category}</span>
-          <div className="tag-filter__tags">
-            {tags.map((tag) => {
-              const isActive = activeTags.includes(tag);
-              const accentColor =
-                TAG_COLOR_MAP[tag] || "var(--color-tag-tech)";
+      {categoryEntries.map(([category, tags], index) => (
+        <Fragment key={category}>
+          {index > 0 && <div className="tag-filter__divider" role="separator" />}
+          <div className="tag-filter__group">
+            <span className="tag-filter__label">{category}</span>
+            <div className="tag-filter__tags">
+              {tags.map((tag) => {
+                const isActive = activeTags.includes(tag);
+                const accentColor =
+                  TAG_COLOR_MAP[tag] || "var(--color-tag-tech)";
 
-              return (
-                <button
-                  key={tag}
-                  id={`tag-${tag.toLowerCase().replace(/[\s#]/g, "-")}`}
-                  className={`tag-filter__btn ${isActive ? "tag-filter__btn--active" : ""}`}
-                  onClick={() => onToggleTag(tag)}
-                  style={
-                    {
-                      "--tag-color": accentColor,
-                    } as CustomCSSProperties
-                  }
-                  aria-pressed={isActive}
-                >
-                  {tag}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={tag}
+                    id={`tag-${tag.toLowerCase().replace(/[\s#]/g, "-")}`}
+                    className={`tag-filter__btn ${isActive ? "tag-filter__btn--active" : ""}`}
+                    onClick={() => onToggleTag(tag)}
+                    style={
+                      {
+                        "--tag-color": accentColor,
+                      } as CustomCSSProperties
+                    }
+                    aria-pressed={isActive}
+                  >
+                    {tag}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </Fragment>
       ))}
 
       {activeTags.length > 0 && (
