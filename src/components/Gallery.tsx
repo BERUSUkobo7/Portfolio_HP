@@ -1,7 +1,18 @@
 import React from "react";
 import ProjectCard from "./ProjectCard";
+import { Project } from "../types";
 
-function Gallery({ projects, onTagClick, onCardClick }) {
+interface GalleryProps {
+  projects: Project[];
+  onTagClick: (tag: string) => void;
+  onCardClick: (project: Project) => void;
+}
+
+const Gallery: React.FC<GalleryProps> = ({
+  projects,
+  onTagClick,
+  onCardClick,
+}) => {
   return (
     <section className="gallery" id="gallery-section">
       <div className="gallery__header">
@@ -35,6 +46,6 @@ function Gallery({ projects, onTagClick, onCardClick }) {
       )}
     </section>
   );
-}
+};
 
 export default Gallery;

@@ -1,18 +1,31 @@
-import React from "react";
-import { TAG_CATEGORIES } from "../data/projectsData";
+import React, { CSSProperties } from "react";
+import { TagCategories } from "../types";
+import { TAG_COLOR_MAP } from "./ProjectCard";
 
-// Map tag names to CSS color variables
-const TAG_COLOR_MAP = {
-  Software: "var(--color-tag-software)",
-  Hardware: "var(--color-tag-hardware)",
-  Research: "var(--color-tag-research)",
-  Game: "var(--color-tag-game)",
-};
+interface CustomCSSProperties extends CSSProperties {
+  "--tag-color"?: string;
+}
 
-function TagFilter({ activeTags, onToggleTag }) {
+interface TagFilterProps {
+  categories: TagCategories;
+  activeTags: string[];
+  onToggleTag: (tag: string) => void;
+}
+
+const TagFilter: React.FC<TagFilterProps> = ({
+  categories,
+  activeTags,
+  onToggleTag,
+}) => {
+  const categoryEntries = Object.entries(categories).filter(
+    ([, tags]) => tags && tags.length > 0
+  );
+
+  if (categoryEntries.length === 0) return null;
+
   return (
     <div className="tag-filter" id="tag-filter">
-      {Object.entries(TAG_CATEGORIES).map(([category, tags]) => (
+      {categoryEntries.map(([category, tags]) => (
         <div key={category} className="tag-filter__group">
           <span className="tag-filter__label">{category}</span>
           <div className="tag-filter__tags">
@@ -27,9 +40,11 @@ function TagFilter({ activeTags, onToggleTag }) {
                   id={`tag-${tag.toLowerCase().replace(/[\s#]/g, "-")}`}
                   className={`tag-filter__btn ${isActive ? "tag-filter__btn--active" : ""}`}
                   onClick={() => onToggleTag(tag)}
-                  style={{
-                    "--tag-color": accentColor,
-                  }}
+                  style={
+                    {
+                      "--tag-color": accentColor,
+                    } as CustomCSSProperties
+                  }
                   aria-pressed={isActive}
                 >
                   {tag}
@@ -46,11 +61,11 @@ function TagFilter({ activeTags, onToggleTag }) {
           id="tag-clear-all"
           onClick={() => activeTags.forEach((tag) => onToggleTag(tag))}
         >
-          ✕ クリア
+          ✕ フィルター解除
         </button>
       )}
     </div>
   );
-}
+};
 
 export default TagFilter;
