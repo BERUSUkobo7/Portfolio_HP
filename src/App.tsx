@@ -9,6 +9,19 @@ import { fetchArticles, isMicroCMSConfigured } from "./lib/microcms";
 import defaultProjectsData, { TAG_CATEGORIES as defaultTagCategories } from "./data/projectsData";
 import { Project, TagCategories } from "./types";
 
+// Helper: Extract 4-digit year from project date/year field
+export const getProjectYear = (project: Project): string => {
+  if (project.year) {
+    const yStr = String(project.year).match(/^(\d{4})/);
+    if (yStr) return yStr[1];
+  }
+  if (project.date) {
+    const dMatch = project.date.match(/^(\d{4})/);
+    if (dMatch) return dMatch[1];
+  }
+  return "";
+};
+
 const App: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>(defaultProjectsData);
   const [loading, setLoading] = useState<boolean>(true);
@@ -46,12 +59,19 @@ const App: React.FC = () => {
     };
   }, []);
 
-  // Compute tag categories dynamically from projects
+  // Compute tag categories dynamically from projects: Year (1st row) -> Target Types -> Technologies
   const tagCategories: TagCategories = useMemo(() => {
+    const yearsSet = new Set<string>();
     const targetTypesSet = new Set<string>(defaultTagCategories["タグ"] || []);
     const technologiesSet = new Set<string>(defaultTagCategories["活用分野 / 使用技術"] || []);
 
     projects.forEach((p) => {
+      // Extract Year
+      const year = getProjectYear(p);
+      if (year) {
+        yearsSet.add(year);
+      }
+
       if (p.targetTypes && p.targetTypes.length > 0) {
         p.targetTypes.forEach((t) => targetTypesSet.add(t));
       }
@@ -60,7 +80,6 @@ const App: React.FC = () => {
       }
       if (p.tags && p.tags.length > 0) {
         p.tags.forEach((t) => {
-          // If known category, keep it in appropriate set
           if (
             ["PCゲーム", "電子工作", "CGモデリング", "モデリング", "機構設計", "WEBサイト", "動画作成", "Software", "Hardware", "Research", "Game"].includes(t)
           ) {
@@ -72,10 +91,17 @@ const App: React.FC = () => {
       }
     });
 
-    return {
-      タグ: Array.from(targetTypesSet),
-      "活用分野 / 使用技術": Array.from(technologiesSet),
-    };
+    // Sort years descending (e.g. 2026, 2025, 2024...)
+    const sortedYears = Array.from(yearsSet).sort((a, b) => Number(b) - Number(a));
+
+    const result: TagCategories = {};
+    if (sortedYears.length > 0) {
+      result["制作年"] = sortedYears;
+    }
+    result["タグ"] = Array.from(targetTypesSet);
+    result["活用分野 / 使用技術"] = Array.from(technologiesSet);
+
+    return result;
   }, [projects]);
 
   // Toggle a tag in the active filters
@@ -85,12 +111,20 @@ const App: React.FC = () => {
     );
   }, []);
 
-  // Filter projects based on active tags (AND logic: project must have ALL active tags)
+  // Filter projects based on active tags (AND logic: project must match ALL selected filters)
   const filteredProjects = useMemo(() => {
     if (activeTags.length === 0) return projects;
-    return projects.filter((project) =>
-      activeTags.every((tag) => project.tags.includes(tag))
-    );
+    return projects.filter((project) => {
+      const pYear = getProjectYear(project);
+      return activeTags.every((tag) => {
+        // If tag is a 4-digit year
+        if (/^\d{4}$/.test(tag)) {
+          return pYear === tag;
+        }
+        // Normal tag/tech match
+        return project.tags.includes(tag);
+      });
+    });
   }, [projects, activeTags]);
 
   // Open project modal
@@ -123,7 +157,7 @@ const App: React.FC = () => {
           </div>
         )}
 
-        {/* Tag Filter */}
+        {/* Tag & Year Filter */}
         <TagFilter
           categories={tagCategories}
           activeTags={activeTags}

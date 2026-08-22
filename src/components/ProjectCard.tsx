@@ -114,7 +114,20 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         <div className="project-card__header">
           <h3 className="project-card__title">{project.title}</h3>
           {project.date && (
-            <span className="project-card__year-badge">{project.date}</span>
+            <span
+              className="project-card__year-badge"
+              onClick={(e) => {
+                const yearMatch = project.date.match(/^(\d{4})/);
+                if (yearMatch) {
+                  e.stopPropagation();
+                  onTagClick(yearMatch[1]);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+            >
+              {project.date}
+            </span>
           )}
         </div>
 

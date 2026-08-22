@@ -202,8 +202,10 @@ export const normalizeMicroCMSArticle = (article: MicroCMSArticle): Project => {
   };
 };
 
-// Fetch all articles from microCMS
-export const fetchArticles = async (endpoint: string = "articles"): Promise<Project[]> => {
+// Fetch all articles / products from microCMS
+export const fetchArticles = async (
+  endpoint: string = process.env.REACT_APP_MICROCMS_ENDPOINT || "products"
+): Promise<Project[]> => {
   if (!isMicroCMSConfigured) {
     console.warn(
       "[microCMS] REACT_APP_MICROCMS_API_KEY is not configured in .env. Using fallback local data."
@@ -211,35 +213,29 @@ export const fetchArticles = async (endpoint: string = "articles"): Promise<Proj
     return defaultProjectsData;
   }
 
-  try {
-    const response = await client.getList<MicroCMSArticle>({
-      endpoint,
-      queries: {
-        limit: 50,
-        orders: "-publishedAt",
-      },
-    });
+  // List of endpoints to try: primary first, then fallback
+  const endpointsToTry = Array.from(
+    new Set([endpoint, "products", "articles", "projects"])
+  );
 
-    if (!response || !response.contents) {
-      return defaultProjectsData;
-    }
+  for (const ep of endpointsToTry) {
+    try {
+      const response = await client.getList<MicroCMSArticle>({
+        endpoint: ep,
+        queries: {
+          limit: 50,
+          orders: "-publishedAt",
+        },
+      });
 
-    return response.contents.map(normalizeMicroCMSArticle);
-  } catch (error) {
-    console.error("[microCMS] Failed to fetch articles from endpoint:", endpoint, error);
-    if (endpoint === "articles") {
-      try {
-        const fallbackRes = await client.getList<MicroCMSArticle>({
-          endpoint: "projects",
-          queries: { limit: 50, orders: "-publishedAt" },
-        });
-        if (fallbackRes && fallbackRes.contents) {
-          return fallbackRes.contents.map(normalizeMicroCMSArticle);
-        }
-      } catch (e) {
-        console.error("[microCMS] Fallback to 'projects' also failed:", e);
+      if (response && response.contents) {
+        return response.contents.map(normalizeMicroCMSArticle);
       }
+    } catch (error) {
+      console.warn(`[microCMS] Tried endpoint '${ep}', trying next if available...`);
     }
-    return defaultProjectsData;
   }
+
+  console.error("[microCMS] All endpoints failed. Falling back to local data.");
+  return defaultProjectsData;
 };
