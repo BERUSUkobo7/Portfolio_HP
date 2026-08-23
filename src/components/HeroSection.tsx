@@ -79,7 +79,7 @@ const HeroSection: React.FC = () => {
         <div className="hero__avatar-wrapper">
           <div className="hero__avatar">
             <img
-              src="/assets/images/BerusuIcon.jpg"
+              src="/assets/images/BerusuIcon.png"
               alt="べるす・らま"
               className="hero__avatar-img"
             />
